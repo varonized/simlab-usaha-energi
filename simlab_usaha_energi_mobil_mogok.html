@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimLab Usaha &amp; Energi — Mobil Mogok (Offline Edition)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --indigo: #4f46e5;
+      --teal: #0d9488;
+      --orange: #ea580c;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1e3a8a);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand h1 span { color: var(--primary); }
+    .brand p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .preset-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      border-color: #93c5fd;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .preset-btn.up-preset {
+      border-color: #fcd34d;
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+    .preset-btn.up-preset.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    /* Main layout */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-pad { padding: 14px 16px; }
+
+    /* Banner alert */
+    .alert-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid #fecdd3;
+      background: var(--rose-soft);
+      color: #881337;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .alert-banner.show { display: flex; }
+    .alert-banner.warn {
+      border-color: #fde68a;
+      background: var(--amber-soft);
+      color: #78350f;
+    }
+
+    /* Simulation Canvas */
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 60%, #f0f9ff 100%);
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .sim-stage { height: 320px; }
+    }
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      max-width: 65%;
+      text-align: right;
+    }
+    .status-badge.moving { background: var(--emerald); }
+    .status-badge.stall { background: var(--rose); }
+    .status-badge.done { background: var(--indigo); }
+
+    /* FBD Mini Overlay */
+    .fbd-box {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 210px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(4px);
+    }
+    .fbd-box.hidden { display: none; }
+    .fbd-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #334155;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    #fbdCanvas {
+      width: 100%;
+      height: 145px;
+      display: block;
+    }
+    @media (max-width: 640px) {
+      .fbd-box { width: 165px; padding: 5px; }
+      #fbdCanvas { height: 115px; }
+    }
+
+    /* Phase strip & Live readout */
+    .phase-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .phase-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .phase-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .phase-pill.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(29, 78, 216, 0.3);
+    }
+    .phase-arrow { color: #94a3b8; font-size: 12px; font-weight: 700; }
+
+    .live-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .readout-item span { color: var(--muted); font-weight: 600; margin-right: 4px; }
+    .readout-item b { color: var(--text); }
+
+    /* Playback bar */
+    .playback {
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .playback-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+    .btn-danger {
+      color: var(--rose);
+      border-color: #fecdd3;
+      background: var(--rose-soft);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .speed-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .speed-btn.active { background: var(--primary); color: #fff; }
+
+    /* Scrubber with ticks */
+    .scrubber-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .scrubber-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .scrubber-track-box {
+      position: relative;
+      padding: 4px 0 14px 0;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+    }
+    .scrub-tick {
+      position: absolute;
+      top: 16px;
+      transform: translateX(-50%);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #475569;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .scrub-tick::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 10px;
+      background: #475569;
+    }
+    .scrub-tick.start::before, .scrub-tick.start { color: #059669; }
+    .scrub-tick.start::before { background: #059669; }
+    .scrub-tick.finish::before, .scrub-tick.finish { color: #e11d48; }
+    .scrub-tick.finish::before { background: #e11d48; }
+
+    /* Control Sidebar */
+    .panel-title {
+      margin: 0 0 12px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(29, 78, 216, 0.25);
+    }
+
+    .ctrl-group {
+      margin-top: 11px;
+    }
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .num-input {
+      width: 92px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .num-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .toggle-item input { accent-color: var(--primary); margin: 0; }
+
+    /* Energy & Analytics Grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .chart-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px 0;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .chart-box {
+      width: 100%;
+      height: 220px;
+    }
+    .chart-box canvas { width: 100%; height: 100%; display: block; }
+
+    /* Validation cards */
+    .val-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .val-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--emerald);
+    }
+    .val-badge.stall { background: var(--rose); }
+    .val-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .val-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .val-table tr:last-child td { border-bottom: none; }
+    .val-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+    }
+    .method-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+    }
+    .method-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Preset comparison box */
+    .compare-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+    }
+    .compare-box.show { display: block; }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 11.5px;
+    }
+    .compare-table th, .compare-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #dbeafe;
+      text-align: right;
+    }
+    .compare-table th:first-child, .compare-table td:first-child { text-align: left; font-weight: 700; }
+    .compare-table th { background: #dbeafe; color: #1e3a8a; }
+
+    /* Steps code box */
+    pre.steps-pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Record table */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    table.rec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .rec-table th {
+      background: var(--surface-2);
+      color: #334155;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .rec-table th:first-child, .rec-table th:nth-child(2),
+    .rec-table td:first-child, .rec-table td:nth-child(2) { text-align: left; }
+    .rec-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+    }
+    .rec-table tr:hover td { background: #f8fafc; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 14px 16px 22px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER & PRESET BAR                                                   -->
+  <!-- ===================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 16h16M5 12l2-4h8l2 4M3 16l1-4h16l1 4" />
+            <circle cx="7.5" cy="17" r="2" fill="white" />
+            <circle cx="16.5" cy="17" r="2" fill="white" />
+          </svg>
+        </div>
+        <div>
+          <h1>SimLab Usaha &amp; Energi — <span>Mobil Mogok</span></h1>
+          <p>Lintasan 3-Segmen (Datar → Miring → Datar) · Offline · Teorema Usaha-Energi &amp; Kinematika</p>
+        </div>
+      </div>
+
+      <div class="preset-bar" id="presetBar">
+        <span class="preset-label">Preset:</span>
+        <button class="preset-btn" data-preset="s1">Skenario 1 — Datar Licin</button>
+        <button class="preset-btn active" data-preset="s2">Skenario 2 — Turun Gesek</button>
+        <button class="preset-btn" data-preset="s3a">Skenario 3A — Mobil A</button>
+        <button class="preset-btn" data-preset="s3b">Skenario 3B — Mobil B</button>
+        <button class="preset-btn up-preset" data-preset="up">Uji Menanjak</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER                                                        -->
+  <!-- ===================================================================== -->
+  <main class="container">
+
+    <!-- Banner Status Fisika -->
+    <div id="stallBanner" class="alert-banner" role="alert">
+      <div style="font-size:18px;line-height:1;">&#9888;</div>
+      <div id="stallBannerText"></div>
+    </div>
+
+    <!-- Grid Utama: Kanvas (Kiri) | Kontrol (Kanan) -->
+    <div class="main-grid">
+
+      <!-- KANVAS & KONTROL PEMUTARAN -->
+      <section class="card">
+        <div class="sim-stage" id="simStage">
+          <canvas id="simCanvas"></canvas>
+
+          <!-- Kotak Mini FBD Bidang Miring -->
+          <div class="fbd-box" id="fbdBox">
+            <div class="fbd-title">Diagram Gaya Bebas (FBD) — Bidang Miring</div>
+            <canvas id="fbdCanvas"></canvas>
+          </div>
+
+          <div class="status-badge" id="statusBadge">Siap di Datar Awal</div>
+        </div>
+
+        <!-- Strip Indikator Fase & Readout Live -->
+        <div class="phase-strip">
+          <div class="phase-pills">
+            <span class="phase-pill active" id="pillStart">Datar Awal</span>
+            <span class="phase-arrow">→</span>
+            <span class="phase-pill" id="pillSlope">Bidang Miring (s = 0,00 / 15,00 m)</span>
+            <span class="phase-arrow">→</span>
+            <span class="phase-pill" id="pillEnd">Datar Akhir</span>
+          </div>
+          <div class="live-readout tabular mono">
+            <div class="readout-item"><span>s:</span><b id="roS">0,00 m</b></div>
+            <div class="readout-item"><span>h:</span><b id="roH">3,88 m</b></div>
+            <div class="readout-item"><span>v:</span><b id="roV" style="color:var(--emerald);">0,00 m/s</b></div>
+            <div class="readout-item"><span>a:</span><b id="roA" style="color:var(--indigo);">0,00 m/s²</b></div>
+          </div>
+        </div>
+
+        <!-- Playback & Scrubber 3-Segmen -->
+        <div class="playback">
+          <div class="playback-row">
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btnPlay">▶ Mulai</button>
+              <button class="btn btn-amber" id="btnPause" style="display:none;">⏸ Jeda</button>
+              <button class="btn" id="btnReset">↺ Reset</button>
+            </div>
+
+            <div class="speed-group" aria-label="Kecepatan animasi">
+              <span style="font-size:11px;font-weight:700;color:var(--muted);padding:0 6px;">Laju:</span>
+              <button class="speed-btn" data-speed="0.5">0.5x</button>
+              <button class="speed-btn active" data-speed="1">1x</button>
+              <button class="speed-btn" data-speed="2">2x</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <div class="scrubber-head">
+              <span>Scrub Posisi Lintasan (Datar Awal → Bidang Miring → Datar Akhir)</span>
+              <span class="mono" id="scrubLabel">Posisi: Datar Awal</span>
+            </div>
+            <div class="scrubber-track-box">
+              <input type="range" id="scrubber" min="0" max="1000" step="1" value="0" />
+              <div class="scrub-tick start" id="tickStart" style="left:18%;">START</div>
+              <div class="scrub-tick finish" id="tickFinish" style="left:82%;">FINISH</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL KONTROL PARAMETER -->
+      <aside class="card card-pad">
+        <div class="panel-title">
+          <span>Panel Kontrol</span>
+          <span style="font-size:10px;background:var(--primary-soft);color:var(--primary);padding:3px 8px;border-radius:999px;">Input Bebas</span>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Mode Lintasan 3-Segmen</div>
+        <div class="seg-3" id="modeSelector">
+          <button class="seg-btn" data-mode="flat">Datar</button>
+          <button class="seg-btn active" data-mode="down">Turun</button>
+          <button class="seg-btn" data-mode="up">Naik</button>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="numMass">Massa Mobil m (kg)</label>
+            <input type="number" class="num-input mono" id="numMass" min="100" max="5000" step="10" value="1200" />
+          </div>
+          <input type="range" id="rngMass" min="100" max="5000" step="10" value="1200" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="numForce">Gaya Dorong F (N)</label>
+            <input type="number" class="num-input mono" id="numForce" min="0" max="10000" step="10" value="450" />
+          </div>
+          <input type="range" id="rngForce" min="0" max="10000" step="10" value="450" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="numTheta">Sudut Kemiringan θ (°)</label>
+            <input type="number" class="num-input mono" id="numTheta" min="0" max="45" step="0.5" value="15" />
+          </div>
+          <input type="range" id="rngTheta" min="0" max="45" step="0.5" value="15" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="numDist">Panjang Lintasan Miring s (m)</label>
+            <input type="number" class="num-input mono" id="numDist" min="1" max="100" step="0.5" value="15" />
+          </div>
+          <input type="range" id="rngDist" min="1" max="100" step="0.5" value="15" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="numMu">Koef. Gesek Kinetis μk</label>
+            <input type="number" class="num-input mono" id="numMu" min="0" max="1" step="0.01" value="0.30" />
+          </div>
+          <input type="range" id="rngMu" min="0" max="1" step="0.01" value="0.30" />
+        </div>
+
+        <div class="ctrl-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="numG" style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Gravitasi g (m/s²)</label>
+            <input type="number" class="num-input mono" id="numG" min="0.1" max="30" step="0.1" value="9.8" style="width:100%;" />
+          </div>
+          <div>
+            <label for="numPushers" style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Pendorong (org)</label>
+            <input type="number" class="num-input mono" id="numPushers" min="1" max="5" step="1" value="3" style="width:100%;" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;font-weight:700;color:#334155;">
+          Layer Visual Kanvas
+        </div>
+        <div class="toggles-grid">
+          <label class="toggle-item"><input type="checkbox" id="tglVectors" checked /> Vektor Gaya</label>
+          <label class="toggle-item"><input type="checkbox" id="tglDims" checked /> Dimensi h / θ / s</label>
+          <label class="toggle-item"><input type="checkbox" id="tglFbd" checked /> FBD Bidang Miring</label>
+          <label class="toggle-item"><input type="checkbox" id="tglZones" checked /> Label Zona</label>
+          <label class="toggle-item" style="grid-column:1 / -1;">
+            <input type="checkbox" id="tglFlatPhases" checked /> Sertakan fase Datar Awal &amp; Akhir saat Mulai
+          </label>
+        </div>
+      </aside>
+    </div>
+
+    <!-- VISUALISASI ENERGI: BAR CHART & KURVA -->
+    <div class="two-col">
+      <section class="card card-pad">
+        <div class="chart-title">
+          <span>Diagram Batang Energi Real-Time</span>
+          <span style="font-size:11px;font-weight:600;color:var(--muted);">Satuan: kJ (Kilojoule)</span>
+        </div>
+        <div class="chart-box"><canvas id="energyBarCanvas"></canvas></div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="chart-title">
+          <span>Kurva Energi vs. Jarak Miring (s = 0 → s_max)</span>
+          <span style="font-size:11px;font-weight:600;color:var(--muted);">Acuan Ep = 0 di titik terendah</span>
+        </div>
+        <div class="chart-box"><canvas id="energyCurveCanvas"></canvas></div>
+      </section>
+    </div>
+
+    <!-- PANEL VALIDASI SILANG & PERBANDINGAN MAKALAH -->
+    <section class="card card-pad">
+      <div class="val-header">
+        <div>
+          <h2 style="margin:0;font-size:15px;font-weight:800;">Validasi Silang Otomatis</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Membandingkan Teorema Usaha-Energi dengan Hukum II Newton &amp; Kinematika GLBB pada segmen bidang miring sepanjang s.</p>
+        </div>
+        <div class="val-badge" id="valBadge">COCOK — Selisih &lt; 10⁻⁹ J</div>
+      </div>
+
+      <div class="two-col">
+        <div class="method-box">
+          <h4>Metode 1 — Teorema Usaha-Energi</h4>
+          <table class="val-table mono">
+            <tr><td>Usaha Dorong (W_dorong)</td><td id="m1Wdorong">0,00 J</td></tr>
+            <tr><td>Usaha Gravitasi (W_g)</td><td id="m1Wg">0,00 J</td></tr>
+            <tr><td>Usaha Gesek (W_f)</td><td id="m1Wf">0,00 J</td></tr>
+            <tr><td>Usaha Total (W_total)</td><td id="m1Wtot">0,00 J</td></tr>
+            <tr><td>Perubahan Energi Potensial (ΔEp)</td><td id="m1dEp">0,00 J</td></tr>
+            <tr><td>Perubahan Energi Kinetik (ΔEk)</td><td id="m1dEk" style="color:var(--emerald);">0,00 J</td></tr>
+            <tr><td>Perubahan Energi Mekanik (ΔEm)</td><td id="m1dEm" style="color:var(--indigo);">0,00 J</td></tr>
+          </table>
+        </div>
+
+        <div class="method-box">
+          <h4>Metode 2 — Hukum II Newton &amp; Kinematika GLBB</h4>
+          <table class="val-table mono">
+            <tr><td>Tinggi Vertikal (h = s sin θ)</td><td id="m2H">0,00 m</td></tr>
+            <tr><td>Gaya Normal (N = mg cos θ)</td><td id="m2N">0,00 N</td></tr>
+            <tr><td>Gaya Gesek Kinetis (f_k = μk N)</td><td id="m2Fk">0,00 N</td></tr>
+            <tr><td>Gaya Resultan (F_net)</td><td id="m2Fnet">0,00 N</td></tr>
+            <tr><td>Percepatan (a = F_net / m)</td><td id="m2A">0,00 m/s²</td></tr>
+            <tr><td>Kecepatan Akhir (v_f = √2as)</td><td id="m2Vf">0,00 m/s</td></tr>
+            <tr><td>Waktu Tempuh (t = v_f / a)</td><td id="m2T">0,00 s</td></tr>
+            <tr><td>ΔEk Kinematika (½ m v_f²)</td><td id="m2dEk" style="color:var(--emerald);">0,00 J</td></tr>
+            <tr><td>Selisih Validasi |ΔEk₁ − ΔEk₂|</td><td id="m2Diff">0,0000000000 J</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Kotak Perbandingan Otomatis Preset Makalah -->
+      <div class="compare-box" id="compareBox">
+        <div style="font-weight:800;" id="compareTitle">Perbandingan Eksak Simulator vs. Angka Pembulatan Makalah</div>
+        <div id="compareDesc" style="margin-top:3px;"></div>
+        <table class="compare-table mono" id="compareTable"></table>
+      </div>
+    </section>
+
+    <!-- LANGKAH PERHITUNGAN & REKAM UJI COBA -->
+    <div class="two-col">
+      <section class="card card-pad">
+        <div class="chart-title">
+          <span>Langkah Perhitungan Otomatis</span>
+          <button class="btn btn-primary btn-sm" id="btnCopySteps">Salin Langkah</button>
+        </div>
+        <pre class="steps-pre mono" id="stepsPre"></pre>
+      </section>
+
+      <section class="card card-pad">
+        <div class="chart-title">
+          <span>Tabel Rekam Uji Coba (<span id="recCount">0</span>)</span>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="btnAddRec">+ Catat Hasil</button>
+            <button class="btn btn-emerald btn-sm" id="btnExportCsv">Ekspor CSV</button>
+            <button class="btn btn-danger btn-sm" id="btnClearRec">Kosongkan</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="rec-table mono">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Mode</th>
+                <th>θ (°)</th>
+                <th>m (kg)</th>
+                <th>F (N)</th>
+                <th>s (m)</th>
+                <th>μk</th>
+                <th>W_g (J)</th>
+                <th>W_f (J)</th>
+                <th>ΔEk (J)</th>
+                <th>ΔEm (J)</th>
+                <th>v_f</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recBody">
+              <tr><td colspan="13" style="text-align:center;color:var(--muted);padding:20px;">Belum ada data tersimpan. Klik <b>+ Catat Hasil</b>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    SimLab Usaha &amp; Energi — Mobil Mogok · Aplikasi HTML Tunggal 100% Offline (Tanpa Library CDN Eksternal)
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // KONSTANTA, PRESET & STATE
+    // =========================================================================
+    const PRESETS = {
+      s1:  { key: 's1',  label: 'Skenario 1 (Datar Licin)', mode: 'flat', m: 1200, F: 450,  s: 15, theta: 0,  mu: 0.00, g: 9.8, carColor: '#dc2626', doc: { Wg: 0, Wf: 0, dEk: 6750, dEm: 6750, note: 'Pada Skenario 1 (datar licin), hasil simulator eksak dan angka makalah sama persis (selisih 0,00 J).' } },
+      s2:  { key: 's2',  label: 'Skenario 2 (Turun Gesek)', mode: 'down', m: 1200, F: 450,  s: 15, theta: 15, mu: 0.30, g: 9.8, carColor: '#dc2626', doc: { Wg: 45628.80, Wf: -51115.35, dEk: 1263.45, dEm: -44365.35, note: 'Selisih tipis terjadi karena makalah membulatkan sin 15° = 0,2588, cos 15° = 0,9659, dan tinggi h = 3,88 m (eksak: 3,8823 m).' } },
+      s3a: { key: 's3a', label: 'Skenario 3A (Mobil A)',    mode: 'down', m: 1000, F: 450,  s: 20, theta: 15, mu: 0.25, g: 9.8, carColor: '#dc2626', doc: { Wg: 50724.80, Wf: -47329.20, dEk: 12395.60, dEm: -38329.20, note: 'Selisih tipis berasal dari pembulatan sin 15° = 0,2588 dan cos 15° = 0,9659 pada perhitungan manual di makalah.' } },
+      s3b: { key: 's3b', label: 'Skenario 3B (Mobil B)',    mode: 'down', m: 1500, F: 450,  s: 20, theta: 15, mu: 0.25, g: 9.8, carColor: '#2563eb', doc: { Wg: 76087.20, Wf: -70993.60, dEk: 14093.60, dEm: -61993.60, note: 'Selisih tipis berasal dari pembulatan sin 15° = 0,2588 dan cos 15° = 0,9659 pada perhitungan manual di makalah.' } },
+      up:  { key: 'up',  label: 'Uji Menanjak',             mode: 'up',   m: 1200, F: 4500, s: 15, theta: 15, mu: 0.10, g: 9.8, carColor: '#dc2626', doc: null },
+    };
+
+    const state = {
+      activePreset: 's2',
+      mode: 'down',       // 'flat' | 'down' | 'up'
+      m: 1200,
+      F: 450,
+      s: 15,
+      theta: 15,
+      mu: 0.30,
+      g: 9.8,
+      pushers: 3,
+      carColor: '#dc2626',
+      includeFlat: true,
+      showVectors: true,
+      showDims: true,
+      showFbd: true,
+      showZones: true,
+
+      // Animasi lintasan 3-segmen (ternormalisasi u ∈ [0, 1])
+      // u ∈ [0, uStart]       : Datar Awal
+      // u ∈ [uStart, uFinish] : Bidang Miring (s = 0 .. s_max)
+      // u ∈ [uFinish, 1]      : Datar Akhir
+      uStart: 0.18,
+      uFinish: 0.82,
+      u: 0.18,
+      playing: false,
+      speed: 1,
+      lastTs: null,
+      cloudOffset: 0,
+      wheelAngle: 0,
+      stallShake: 0,
+
+      records: [],
+    };
+
+    // =========================================================================
+    // UTILITAS FORMAT
+    // =========================================================================
+    function fmt(v, dec = 2) {
+      if (!Number.isFinite(v)) return '—';
+      const clean = Math.abs(v) < Math.pow(10, -(dec + 2)) ? 0 : v;
+      const sign = clean < 0 ? '−' : '';
+      return sign + Math.abs(clean).toLocaleString('id-ID', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec,
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // FISIKA EKSAK
+    // =========================================================================
+    function computePhysics() {
+      const thetaDeg = state.mode === 'flat' ? 0 : state.theta;
+      const rad = (thetaDeg * Math.PI) / 180;
+      const sinT = Math.sin(rad);
+      const cosT = Math.cos(rad);
+      const { m, F, s, mu, g, mode } = state;
+
+      const h = s * sinT;
+      const w = m * g;
+      const N = w * cosT;
+      const fk = mu * N;
+      const wSin = w * sinT;
+
+      const WDorong = F * s;
+      let Wg = 0, dEp = 0, Fnet = 0, Fmin = 0;
+      if (mode === 'down') {
+        Wg = wSin * s;
+        dEp = -Wg;
+        Fnet = F + wSin - fk;
+        Fmin = Math.max(0, fk - wSin);
+      } else if (mode === 'up') {
+        Wg = -wSin * s;
+        dEp = -Wg;
+        Fnet = F - wSin - fk;
+        Fmin = wSin + fk;
+      } else {
+        Wg = 0;
+        dEp = 0;
+        Fnet = F - fk;
+        Fmin = fk;
+      }
+
+      const moving = Fnet > 1e-9;
+      const Wf = moving ? -fk * s : 0;
+      const Wtot = moving ? WDorong + Wg + Wf : 0;
+      const dEk = Wtot;
+      const dEm = moving ? dEk + dEp : 0;
+      const a = moving ? Fnet / m : 0;
+      const vf = moving ? Math.sqrt(2 * a * s) : 0;
+      const t = (moving && a > 0) ? vf / a : 0;
+      const dEkKin = 0.5 * m * vf * vf;
+      const diff = Math.abs(dEk - dEkKin);
+
+      return {
+        mode, thetaDeg, rad, sinT, cosT, m, F, s, mu, g,
+        h, w, N, fk, wSin,
+        WDorong, Wg, Wf, Wtot, dEp, dEk, dEm,
+        Fnet, Fmin, moving, a, vf, t, dEkKin, diff,
+      };
+    }
+
+    // Status instan pada parameter u ∈ [0, 1]
+    function sampleAtU(phys, u) {
+      let zone = 'start'; // 'start' | 'slope' | 'end'
+      let sCur = 0;
+      if (u < state.uStart) {
+        zone = 'start';
+        sCur = 0;
+      } else if (u <= state.uFinish) {
+        zone = 'slope';
+        sCur = ((u - state.uStart) / (state.uFinish - state.uStart)) * phys.s;
+      } else {
+        zone = 'end';
+        sCur = phys.s;
+      }
+
+      const frac = phys.s > 0 ? sCur / phys.s : 0;
+      // Energi sepanjang lintasan miring (Ep = 0 di titik terendah)
+      let Ep = 0;
+      if (phys.mode === 'down') Ep = phys.m * phys.g * (phys.h * (1 - frac));
+      else if (phys.mode === 'up') Ep = phys.m * phys.g * (phys.h * frac);
+
+      const Ek = phys.moving ? phys.Fnet * sCur : 0;
+      const Em = Ek + Ep;
+      const heat = phys.moving ? phys.fk * sCur : 0;
+      const v = Math.sqrt(Math.max(0, (2 * Ek) / phys.m));
+
+      return { zone, sCur, frac, Ep, Ek, Em, heat, v };
+    }
+
+    // =========================================================================
+    // GEOMETRI LINTASAN 3-SEGMEN (ARC-LENGTH + FILLET HALUS)
+    // =========================================================================
+    function buildTrack(w, h, mode, thetaDeg) {
+      const margin = Math.max(26, w * 0.035);
+      const availW = w - margin * 2;
+      const groundBottom = h - 42;
+      const maxRise = Math.max(85, h - 185); // menyisakan ruang langit & FBD
+
+      const rad = (mode === 'flat' ? 0 : thetaDeg) * Math.PI / 180;
+      let flatW = Math.max(115, availW * 0.22);
+      let slopeH = Math.max(210, availW - flatW * 2);
+      let slopeV = slopeH * Math.tan(rad);
+
+      if (mode !== 'flat' && slopeV > maxRise) {
+        slopeV = maxRise;
+        slopeH = Math.max(140, slopeV / Math.max(0.01, Math.tan(rad)));
+        flatW = (availW - slopeH) / 2;
+      }
+
+      // Pastikan ruas datar kiri/kanan selalu cukup lebar untuk mobil + 3 pendorong
+      if (flatW < 105) {
+        flatW = 105;
+        slopeH = Math.max(120, availW - flatW * 2);
+        slopeV = slopeH * Math.tan(rad);
+      }
+
+      const x0 = margin;
+      const x1 = x0 + flatW;
+      const x2 = x1 + slopeH;
+      const x3 = x2 + flatW;
+
+      let yStart, yEnd;
+      if (mode === 'down') {
+        yEnd = groundBottom - 6;
+        yStart = yEnd - slopeV;
+      } else if (mode === 'up') {
+        yStart = groundBottom - 6;
+        yEnd = yStart - slopeV;
+      } else {
+        yStart = groundBottom - 6;
+        yEnd = groundBottom - 6;
+      }
+
+      const pts = [
+        { x: x0, y: yStart },
+        { x: x1, y: yStart },
+        { x: x2, y: yEnd },
+        { x: x3, y: yEnd },
+      ];
+
+      // Sampling polyline dengan fillet halus pada tikungan x1 & x2
+      const samples = [];
+      const filletR = mode === 'flat' ? 0 : Math.min(28, slopeH * 0.12, flatW * 0.2);
+
+      function pushLine(ax, ay, bx, by, n = 20) {
+        for (let i = 0; i < n; i++) {
+          const t = i / n;
+          samples.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t });
+        }
+      }
+      function pushQuad(ax, ay, cx, cy, bx, by, n = 14) {
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const inv = 1 - t;
+          samples.push({
+            x: inv * inv * ax + 2 * inv * t * cx + t * t * bx,
+            y: inv * inv * ay + 2 * inv * t * cy + t * t * by,
+          });
+        }
+      }
+
+      if (filletR > 1) {
+        const slopeLen = Math.hypot(x2 - x1, yEnd - yStart);
+        const ux = (x2 - x1) / slopeLen;
+        const uy = (yEnd - yStart) / slopeLen;
+
+        pushLine(x0, yStart, x1 - filletR, yStart, 24);
+        pushQuad(x1 - filletR, yStart, x1, yStart, x1 + ux * filletR, yStart + uy * filletR, 12);
+        pushLine(x1 + ux * filletR, yStart + uy * filletR, x2 - ux * filletR, yEnd - uy * filletR, 42);
+        pushQuad(x2 - ux * filletR, yEnd - uy * filletR, x2, yEnd, x2 + filletR, yEnd, 12);
+        pushLine(x2 + filletR, yEnd, x3, yEnd, 24);
+      } else {
+        pushLine(x0, yStart, x1, yStart, 24);
+        pushLine(x1, yStart, x2, yEnd, 42);
+        pushLine(x2, yEnd, x3, yEnd, 24);
+      }
+      samples.push({ x: x3, y: yEnd });
+
+      // Arc-length table
+      const arc = [0];
+      let totalLen = 0;
+      for (let i = 1; i < samples.length; i++) {
+        totalLen += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+        arc.push(totalLen);
+      }
+
+      function pointAtDist(d) {
+        const dc = Math.max(0, Math.min(totalLen, d));
+        let lo = 0, hi = arc.length - 1;
+        while (lo < hi - 1) {
+          const mid = (lo + hi) >> 1;
+          if (arc[mid] <= dc) lo = mid; else hi = mid;
+        }
+        const segLen = Math.max(1e-6, arc[hi] - arc[lo]);
+        const t = (dc - arc[lo]) / segLen;
+        const pA = samples[lo], pB = samples[hi];
+        return {
+          x: pA.x + (pB.x - pA.x) * t,
+          y: pA.y + (pB.y - pA.y) * t,
+          angle: Math.atan2(pB.y - pA.y, pB.x - pA.x),
+        };
+      }
+
+      // Cari arc-length di x1 (START) dan x2 (FINISH)
+      const dStart = arc.reduce((best, val, idx) =>
+        Math.abs(samples[idx].x - x1) < Math.abs(samples[best].x - x1) ? idx : best, 0);
+      const dFinish = arc.reduce((best, val, idx) =>
+        Math.abs(samples[idx].x - x2) < Math.abs(samples[best].x - x2) ? idx : best, 0);
+
+      const sDistStart = arc[dStart];
+      const sDistFinish = arc[dFinish];
+
+      // Sinkronkan uStart & uFinish agar cocok dengan scrubber
+      state.uStart = totalLen > 0 ? sDistStart / totalLen : 0.2;
+      state.uFinish = totalLen > 0 ? sDistFinish / totalLen : 0.8;
+
+      return { pts, samples, totalLen, groundBottom, sDistStart, sDistFinish, pointAtDist, x0, x1, x2, x3, yStart, yEnd, slopeH, slopeV };
+    }
+
+    // =========================================================================
+    // RENDER KANVAS UTAMA, VEKTOR, MOBIL, PENDORONG & FBD
+    // =========================================================================
+    const simCanvas = document.getElementById('simCanvas');
+    const fbdCanvas = document.getElementById('fbdCanvas');
+    const barCanvas = document.getElementById('energyBarCanvas');
+    const curveCanvas = document.getElementById('energyCurveCanvas');
+
+    function fitCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(80, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(80, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.6, label = '', lxOff = 0, lyOff = 0, dashed = false) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 6) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const ang = Math.atan2(dy, dx);
+      const hd = Math.min(10, Math.max(6, len * 0.3));
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - hd * Math.cos(ang - 0.5), y2 - hd * Math.sin(ang - 0.5));
+      ctx.lineTo(x2 - hd * Math.cos(ang + 0.5), y2 - hd * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = 'bold 10.5px -apple-system, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const lx = x2 + lxOff;
+        const ly = y2 + lyOff;
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        roundRect(ctx, lx - tw / 2 - 4, ly - 8, tw + 8, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function drawPusherOnTrack(ctx, pt, shirtColor, phase) {
+      ctx.save();
+      ctx.translate(pt.x, pt.y - 5);
+      ctx.rotate(pt.angle);
+      const swing = Math.sin(phase) * 2.2;
+      // Kaki
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -13); ctx.lineTo(-6 + swing, 0);
+      ctx.moveTo(0, -13); ctx.lineTo(5 - swing, 0);
+      ctx.stroke();
+      // Badan condong maju
+      ctx.strokeStyle = shirtColor;
+      ctx.lineWidth = 4.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -13); ctx.lineTo(6, -24);
+      ctx.stroke();
+      // Tangan mendorong
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(5, -22); ctx.lineTo(14, -20);
+      ctx.stroke();
+      // Kepala
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(8, -28.5, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSedanCar(ctx, pt, bodyColor, wheelAngle) {
+      ctx.save();
+      ctx.translate(pt.x, pt.y - 5);
+      ctx.rotate(pt.angle);
+
+      // Bayangan
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.beginPath(); ctx.ellipse(0, 1, 28, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Bodi sedan
+      ctx.fillStyle = bodyColor;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, -28, -21, 56, 15, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Atap
+      ctx.beginPath();
+      ctx.moveTo(-17, -21);
+      ctx.lineTo(-9, -33);
+      ctx.lineTo(10, -33);
+      ctx.lineTo(20, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Kaca
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.moveTo(-13, -22); ctx.lineTo(-7, -30.5); ctx.lineTo(0, -30.5); ctx.lineTo(0, -22);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(2.5, -22); ctx.lineTo(2.5, -30.5); ctx.lineTo(8.5, -30.5); ctx.lineTo(15.5, -22);
+      ctx.closePath(); ctx.fill();
+
+      // Lampu depan
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(25, -17, 3.5, 5);
+
+      // Roda berputar
+      [-15, 16].forEach(wx => {
+        ctx.save();
+        ctx.translate(wx, -3.5);
+        ctx.rotate(wheelAngle);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-3.4, 0); ctx.lineTo(3.4, 0); ctx.moveTo(0, -3.4); ctx.lineTo(0, 3.4); ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function renderSim(phys, instant) {
+      const { ctx, w, h } = fitCanvas(simCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      // Langit
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#93c5fd');
+      sky.addColorStop(0.55, '#dbeafe');
+      sky.addColorStop(1, '#f0f9ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Awan bergerak pelan
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      const drawCloud = (cx, cy, s) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 18 * s, cy - 6 * s, 18 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 36 * s, cy, 14 * s, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const co = state.cloudOffset % (w + 180);
+      drawCloud(((w * 0.25 + co) % (w + 180)) - 90, 56, 1.0);
+      drawCloud(((w * 0.72 + co * 0.7) % (w + 180)) - 90, 74, 0.85);
+
+      const tr = buildTrack(w, h, phys.mode, phys.thetaDeg);
+
+      // Penampang tanah / bukit hijau-kecokelatan di bawah seluruh 3 segmen
+      const groundGrad = ctx.createLinearGradient(0, Math.min(tr.yStart, tr.yEnd), 0, h);
+      groundGrad.addColorStop(0, '#a3e635');
+      groundGrad.addColorStop(0.28, '#84cc16');
+      groundGrad.addColorStop(0.65, '#a16207');
+      groundGrad.addColorStop(1, '#713f12');
+      ctx.fillStyle = groundGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, tr.yStart);
+      tr.samples.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(w, tr.yEnd);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Segitiga bantu dimensi h, s cos θ, θ, s
+      if (state.showDims && phys.mode !== 'flat' && phys.thetaDeg > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        const hyTop = phys.mode === 'down' ? tr.yStart : tr.yEnd;
+        const hyBot = phys.mode === 'down' ? tr.yEnd : tr.yStart;
+        const hx = phys.mode === 'down' ? tr.x1 : tr.x2;
+
+        // Vertikal h
+        ctx.beginPath(); ctx.moveTo(hx, hyTop); ctx.lineTo(hx, hyBot); ctx.stroke();
+        // Proyeksi datar s cos θ
+        ctx.beginPath(); ctx.moveTo(tr.x1, hyBot); ctx.lineTo(tr.x2, hyBot); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(`h = ${fmt(phys.h, 2)} m`, hx + (phys.mode === 'down' ? -44 : 44), (hyTop + hyBot) / 2);
+        ctx.fillText(`s cos θ = ${fmt(phys.s * phys.cosT, 2)} m`, (tr.x1 + tr.x2) / 2, hyBot + 16);
+
+        // Busur θ
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (phys.mode === 'down') {
+          ctx.arc(tr.x2, tr.yEnd, 28, Math.PI, Math.PI + phys.rad, false);
+          ctx.stroke();
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fillText(`θ=${fmt(phys.thetaDeg, 1)}°`, tr.x2 - 48, tr.yEnd - 10);
+        } else {
+          ctx.arc(tr.x1, tr.yStart, 28, -phys.rad, 0, false);
+          ctx.stroke();
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fillText(`θ=${fmt(phys.thetaDeg, 1)}°`, tr.x1 + 52, tr.yStart - 10);
+        }
+
+        // Label sejajar di atas bidang miring s = ... m
+        const midX = (tr.x1 + tr.x2) / 2;
+        const midY = (tr.yStart + tr.yEnd) / 2;
+        const ang = Math.atan2(tr.yEnd - tr.yStart, tr.x2 - tr.x1);
+        ctx.save();
+        ctx.translate(midX, midY - 46);
+        ctx.rotate(ang);
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 1;
+        roundRect(ctx, -46, -10, 92, 20, 6);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1d4ed8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`s = ${fmt(phys.s, 1)} m`, 0, 0);
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // Trotoar tipis + Aspal + Marka putus-putus
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      // Trotoar
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 15;
+      ctx.beginPath();
+      ctx.moveTo(0, tr.yStart);
+      tr.samples.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(w, tr.yEnd);
+      ctx.stroke();
+      // Aspal
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 10.5;
+      ctx.stroke();
+      // Marka
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([10, 9]);
+      ctx.stroke();
+      ctx.restore();
+
+      // Label zona di bawah jalan
+      if (state.showZones) {
+        ctx.save();
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 3;
+        ctx.fillText('Datar Awal', (tr.x0 + tr.x1) / 2, h - 14);
+        ctx.fillText(`Bidang Miring (s = ${fmt(phys.s, 1)} m)`, (tr.x1 + tr.x2) / 2, h - 14);
+        ctx.fillText('Datar Akhir', (tr.x2 + tr.x3) / 2, h - 14);
+        ctx.restore();
+      }
+
+      // Tiang bendera START & FINISH
+      const drawFlag = (fx, fy, color, text) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(fx, fy - 4); ctx.lineTo(fx, fy - 42); ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.moveTo(fx, fy - 42); ctx.lineTo(fx + 20, fy - 35); ctx.lineTo(fx, fy - 28); ctx.closePath(); ctx.fill();
+        ctx.font = 'bold 9.5px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        const tw = ctx.measureText(text).width;
+        roundRect(ctx, fx - tw / 2 - 4, fy - 58, tw + 8, 14, 4);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.fillText(text, fx, fy - 47.5);
+        ctx.restore();
+      };
+      drawFlag(tr.x1, tr.yStart, '#059669', 'START (0 m)');
+      drawFlag(tr.x2, tr.yEnd, '#e11d48', `FINISH (${fmt(phys.s, 0)} m)`);
+
+      // Hitung posisi mobil di sepanjang arc-length
+      const shake = (state.stallShake > 0) ? Math.sin(state.stallShake * 45) * 3 : 0;
+      const carDist = state.u * tr.totalLen + shake;
+      const carPt = tr.pointAtDist(carDist);
+
+      // Gambar 1–5 pendorong tepat di belakang mobil mengikuti kurva lintasan
+      const shirtColors = ['#0284c7', '#16a34a', '#7c3aed', '#ea580c', '#0d9488'];
+      const phase = state.playing ? state.wheelAngle * 1.4 : 0;
+      for (let i = state.pushers - 1; i >= 0; i--) {
+        const pPt = tr.pointAtDist(carDist - 36 - i * 15);
+        drawPusherOnTrack(ctx, pPt, shirtColors[i % shirtColors.length], phase + i * 1.1);
+      }
+
+      // Gambar mobil
+      drawSedanCar(ctx, carPt, state.carColor, state.wheelAngle);
+
+      // Vektor gaya di atas mobil (mengikuti orientasi segmen tempat mobil berada)
+      if (state.showVectors) {
+        const ux = Math.cos(carPt.angle), uy = Math.sin(carPt.angle);
+        const nx = Math.sin(carPt.angle), ny = -Math.cos(carPt.angle);
+        const cmX = carPt.x + nx * 18;
+        const cmY = carPt.y + ny * 18;
+
+        const maxRef = Math.max(phys.w, phys.F, phys.N, phys.fk, 100);
+        const vLen = v => v <= 0.1 ? 0 : Math.max(22, Math.min(72, Math.sqrt(v / maxRef) * 68));
+
+        const onSlope = Math.abs(carPt.angle) > 0.02;
+        const Ncur = onSlope ? phys.N : phys.w;
+        const fkCur = onSlope ? phys.fk : phys.mu * phys.w;
+
+        drawArrow(ctx, cmX, cmY, cmX + ux * vLen(phys.F), cmY + uy * vLen(phys.F), '#0d9488', 2.6, `F=${fmt(phys.F, 0)}N`, 12, -12);
+        drawArrow(ctx, cmX, cmY, cmX, cmY + vLen(phys.w), '#b91c1c', 2.4, `w`, 0, 12);
+        drawArrow(ctx, cmX, cmY, cmX + nx * vLen(Ncur), cmY + ny * vLen(Ncur), '#1d4ed8', 2.4, `N`, 0, -12);
+        if (fkCur > 0.1) {
+          drawArrow(ctx, cmX, cmY, cmX - ux * vLen(fkCur), cmY - uy * vLen(fkCur), '#e11d48', 2.4, `f_k`, -10, 14);
+        }
+        if (onSlope && phys.wSin > 0.1) {
+          const sign = phys.mode === 'down' ? 1 : -1;
+          drawArrow(ctx, cmX, cmY, cmX + ux * vLen(phys.wSin) * sign, cmY + uy * vLen(phys.wSin) * sign, '#ea580c', 2.2, `mg sinθ`, 0, -14, true);
+        }
+      }
+    }
+
+    function renderFBD(phys) {
+      const box = document.getElementById('fbdBox');
+      box.classList.toggle('hidden', !state.showFbd);
+      if (!state.showFbd) return;
+
+      const { ctx, w, h } = fitCanvas(fbdCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2 + 8;
+      const rad = phys.mode === 'down' ? phys.rad : phys.mode === 'up' ? -phys.rad : 0;
+      const ux = Math.cos(rad), uy = Math.sin(rad);
+      const nx = Math.sin(rad), ny = -Math.cos(rad);
+
+      // Garis bidang miring mini
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - ux * 68, cy - uy * 68 + 8);
+      ctx.lineTo(cx + ux * 68, cy + uy * 68 + 8);
+      ctx.stroke();
+
+      // Balok mini
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, -16, -12, 32, 18, 3);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      const maxF = Math.max(phys.w, phys.F, phys.N, phys.fk, 10);
+      const L = v => v <= 0.1 ? 0 : Math.max(18, Math.min(48, Math.sqrt(v / maxF) * 44));
+
+      drawArrow(ctx, cx, cy - 2, cx, cy - 2 + L(phys.w), '#b91c1c', 2, `${fmt(phys.w, 0)}`, 0, 10);
+      drawArrow(ctx, cx, cy - 2, cx + nx * L(phys.N), cy - 2 + ny * L(phys.N), '#1d4ed8', 2, `N`, 0, -9);
+      drawArrow(ctx, cx, cy - 2, cx + ux * L(phys.F), cy - 2 + uy * L(phys.F), '#0d9488', 2, `F`, 8, -9);
+      if (phys.fk > 0.1) {
+        drawArrow(ctx, cx, cy - 2, cx - ux * L(phys.fk), cy - 2 - uy * L(phys.fk), '#e11d48', 2, `f_k`, -10, 10);
+      }
+      if (phys.mode !== 'flat' && phys.wSin > 0.1) {
+        const s = phys.mode === 'down' ? 1 : -1;
+        drawArrow(ctx, cx, cy - 2, cx + ux * L(phys.wSin) * s, cy - 2 + uy * L(phys.wSin) * s, '#ea580c', 1.8, ``, 0, 0, true);
+      }
+    }
+
+    function renderEnergyBars(phys, instant) {
+      const { ctx, w, h } = fitCanvas(barCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const items = [
+        { k: 'Ek', v: instant.Ek / 1000, c: '#059669' },
+        { k: 'Ep', v: instant.Ep / 1000, c: '#ea580c' },
+        { k: 'Em', v: instant.Em / 1000, c: '#4f46e5' },
+        { k: '|W_gesek|', v: instant.heat / 1000, c: '#e11d48' },
+      ];
+
+      const maxV = Math.max(
+        (phys.m * phys.g * phys.h) / 1000,
+        (Math.abs(phys.dEk)) / 1000,
+        (Math.abs(phys.Wf)) / 1000,
+        (phys.WDorong) / 1000,
+        5
+      ) * 1.15;
+
+      const padT = 24, padB = 34, padX = 24;
+      const ch = h - padT - padB;
+      const colW = (w - padX * 2) / items.length;
+      const bw = Math.min(54, colW * 0.56);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (ch * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke();
+      }
+
+      const baseY = padT + ch;
+      items.forEach((it, i) => {
+        const cx = padX + colW * i + colW / 2;
+        const bh = Math.max(0, (it.v / maxV) * ch);
+        ctx.fillStyle = it.c;
+        roundRect(ctx, cx - bw / 2, baseY - bh, bw, bh, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${fmt(it.v, 2)} kJ`, cx, Math.max(12, baseY - bh - 7));
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 11.5px -apple-system, sans-serif';
+        ctx.fillText(it.k, cx, baseY + 18);
+      });
+    }
+
+    function renderEnergyCurve(phys, instant) {
+      const { ctx, w, h } = fitCanvas(curveCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 14, padT = 14, padB = 28;
+      const cw = w - padL - padR;
+      const ch = h - padT - padB;
+      const N = 40;
+
+      const pts = [];
+      let maxE = 1000;
+      for (let i = 0; i <= N; i++) {
+        const frac = i / N;
+        const sCur = frac * phys.s;
+        let Ep = 0;
+        if (phys.mode === 'down') Ep = phys.m * phys.g * phys.h * (1 - frac);
+        else if (phys.mode === 'up') Ep = phys.m * phys.g * phys.h * frac;
+        const Ek = phys.moving ? phys.Fnet * sCur : 0;
+        const Em = Ek + Ep;
+        const heat = phys.moving ? phys.fk * sCur : 0;
+        pts.push({ sCur, Ek, Ep, Em, heat });
+        maxE = Math.max(maxE, Ek, Ep, Em, heat);
+      }
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, cw, ch);
+
+      const drawL = (key, color, dash = false) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        if (dash) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = padL + (idx / N) * cw;
+          const y = padT + ch - (p[key] / maxE) * ch;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      drawL('Ek', '#059669');
+      drawL('Ep', '#ea580c');
+      drawL('Em', '#4f46e5', true);
+      if (phys.mu > 0) drawL('heat', '#e11d48', true);
+
+      // Titik posisi saat ini
+      const curX = padL + instant.frac * cw;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + ch); ctx.stroke();
+      ctx.setLineDash([]);
+
+      [['Ek', '#059669'], ['Ep', '#ea580c'], ['Em', '#4f46e5']].forEach(([k, c]) => {
+        const y = padT + ch - (instant[k] / maxE) * ch;
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.arc(curX, y, 3.8, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${fmt(maxE / 1000, 0)}k`, padL - 5, padT + 8);
+      ctx.fillText('0', padL - 5, padT + ch);
+      ctx.textAlign = 'center';
+      ctx.fillText('0 m', padL, h - 8);
+      ctx.fillText(`${fmt(phys.s, 0)} m`, padL + cw - 8, h - 8);
+    }
+
+    // =========================================================================
+    // UPDATE UI, VALIDASI & PERBANDINGAN MAKALAH
+    // =========================================================================
+    function updateAll() {
+      const phys = computePhysics();
+      const instant = sampleAtU(phys, state.u);
+
+      renderSim(phys, instant);
+      renderFBD(phys);
+      renderEnergyBars(phys, instant);
+      renderEnergyCurve(phys, instant);
+
+      // Tick scrubber
+      document.getElementById('tickStart').style.left = `${(state.uStart * 100).toFixed(1)}%`;
+      document.getElementById('tickFinish').style.left = `${(state.uFinish * 100).toFixed(1)}%`;
+      document.getElementById('scrubber').value = Math.round(state.u * 1000);
+
+      // Pills
+      document.getElementById('pillStart').classList.toggle('active', instant.zone === 'start');
+      document.getElementById('pillSlope').classList.toggle('active', instant.zone === 'slope');
+      document.getElementById('pillEnd').classList.toggle('active', instant.zone === 'end');
+      document.getElementById('pillSlope').textContent = `Bidang Miring (s = ${fmt(instant.sCur)} / ${fmt(phys.s)} m)`;
+
+      // Readout
+      const hCur = phys.mode === 'down' ? phys.h * (1 - instant.frac) : phys.mode === 'up' ? phys.h * instant.frac : 0;
+      document.getElementById('roS').textContent = `${fmt(instant.sCur)} m`;
+      document.getElementById('roH').textContent = `${fmt(hCur)} m`;
+      document.getElementById('roV').textContent = `${fmt(instant.v)} m/s`;
+      document.getElementById('roA').textContent = `${fmt(phys.a, 3)} m/s²`;
+      document.getElementById('scrubLabel').textContent =
+        instant.zone === 'start' ? 'Posisi: Datar Awal' :
+        instant.zone === 'slope' ? `Posisi: Bidang Miring (s = ${fmt(instant.sCur)} m)` :
+        'Posisi: Datar Akhir';
+
+      // Status badge & banner
+      const badge = document.getElementById('statusBadge');
+      const banner = document.getElementById('stallBanner');
+      if (!phys.moving) {
+        badge.textContent = 'TIDAK BERGERAK (F_net ≤ 0)';
+        badge.className = 'status-badge stall';
+        banner.classList.add('show');
+        document.getElementById('stallBannerText').innerHTML =
+          `<b>TIDAK BERGERAK (F_net = ${fmt(phys.Fnet)} N ≤ 0):</b> Gaya dorong belum cukup untuk menggerakkan mobil pada lintasan ini. Gaya dorong minimal agar mobil mulai bergerak adalah <b>F_min &gt; ${fmt(phys.Fmin)} N</b>.`;
+      } else {
+        banner.classList.remove('show');
+        if (instant.zone === 'end') {
+          badge.textContent = `Selesai — Masuk Datar Akhir (Finish s = ${fmt(phys.s, 1)} m)`;
+          badge.className = 'status-badge done';
+        } else if (state.playing) {
+          badge.textContent = instant.zone === 'start' ? 'Bergerak di Datar Awal...' : 'Melintasi Bidang Miring...';
+          badge.className = 'status-badge moving';
+        } else {
+          badge.textContent = instant.zone === 'start' ? 'Siap di Datar Awal' : 'Dijeda';
+          badge.className = 'status-badge';
+        }
+      }
+
+      // Validasi silang
+      document.getElementById('m1Wdorong').textContent = `${fmt(phys.WDorong)} J`;
+      document.getElementById('m1Wg').textContent = `${fmt(phys.Wg)} J`;
+      document.getElementById('m1Wf').textContent = `${fmt(phys.Wf)} J`;
+      document.getElementById('m1Wtot').textContent = `${fmt(phys.Wtot)} J`;
+      document.getElementById('m1dEp').textContent = `${fmt(phys.dEp)} J`;
+      document.getElementById('m1dEk').textContent = `${fmt(phys.dEk)} J`;
+      document.getElementById('m1dEm').textContent = `${fmt(phys.dEm)} J`;
+
+      document.getElementById('m2H').textContent = `${fmt(phys.h, 4)} m`;
+      document.getElementById('m2N').textContent = `${fmt(phys.N)} N`;
+      document.getElementById('m2Fk').textContent = `${fmt(phys.fk)} N`;
+      document.getElementById('m2Fnet').textContent = `${fmt(phys.Fnet)} N`;
+      document.getElementById('m2A').textContent = `${fmt(phys.a, 4)} m/s²`;
+      document.getElementById('m2Vf').textContent = `${fmt(phys.vf, 4)} m/s`;
+      document.getElementById('m2T').textContent = `${fmt(phys.t, 3)} s`;
+      document.getElementById('m2dEk').textContent = `${fmt(phys.dEkKin)} J`;
+      document.getElementById('m2Diff').textContent = `${phys.diff.toExponential(2)} J`;
+
+      const vBadge = document.getElementById('valBadge');
+      if (!phys.moving) {
+        vBadge.textContent = 'STALL / F_net ≤ 0';
+        vBadge.className = 'val-badge stall';
+      } else {
+        vBadge.textContent = 'COCOK — Selisih < 10⁻⁹ J';
+        vBadge.className = 'val-badge';
+      }
+
+      // Perbandingan makalah otomatis
+      const cmpBox = document.getElementById('compareBox');
+      const preset = state.activePreset ? PRESETS[state.activePreset] : null;
+      if (preset && preset.doc) {
+        cmpBox.classList.add('show');
+        document.getElementById('compareTitle').textContent = `Perbandingan Eksak vs. Makalah — ${preset.label}`;
+        document.getElementById('compareDesc').textContent = preset.doc.note;
+        const rows = [
+          ['W_gravitasi (J)', phys.Wg, preset.doc.Wg],
+          ['W_gesek (J)', phys.Wf, preset.doc.Wf],
+          ['ΔEk (J)', phys.dEk, preset.doc.dEk],
+          ['ΔEm (J)', phys.dEm, preset.doc.dEm],
+        ];
+        document.getElementById('compareTable').innerHTML =
+          `<thead><tr><th>Besaran</th><th>Eksak Simulator</th><th>Angka Makalah</th><th>Selisih</th></tr></thead><tbody>` +
+          rows.map(([n, ex, dc]) => `<tr><td>${n}</td><td>${fmt(ex)}</td><td>${fmt(dc)}</td><td>${fmt(ex - dc)}</td></tr>`).join('') +
+          `</tbody>`;
+      } else {
+        cmpBox.classList.remove('show');
+      }
+
+      // Langkah rumus
+      document.getElementById('stepsPre').textContent = [
+        `=== LANGKAH PERHITUNGAN (SIMLAB USAHA & ENERGI) ===`,
+        `Mode Lintasan : ${phys.mode === 'flat' ? 'Datar' : phys.mode === 'down' ? 'Turun (Datar→Turun→Datar)' : 'Naik (Datar→Naik→Datar)'}`,
+        `Parameter     : m = ${fmt(phys.m, 0)} kg, F = ${fmt(phys.F, 0)} N, s = ${fmt(phys.s)} m, θ = ${fmt(phys.thetaDeg, 1)}°, μk = ${fmt(phys.mu, 2)}, g = ${fmt(phys.g, 2)} m/s²`,
+        ``,
+        `1. Geometri & Gaya Bidang Miring:`,
+        `   h   = s · sin θ = ${fmt(phys.s)} · ${phys.sinT.toFixed(4)} = ${fmt(phys.h, 4)} m`,
+        `   N   = m · g · cos θ = ${fmt(phys.N)} N`,
+        `   f_k = μk · N = ${fmt(phys.fk)} N`,
+        ``,
+        `2. Teorema Usaha-Energi:`,
+        `   W_dorong = F · s = ${fmt(phys.WDorong)} J`,
+        `   W_g      = ${fmt(phys.Wg)} J`,
+        `   W_f      = ${fmt(phys.Wf)} J`,
+        `   W_total  = ${fmt(phys.Wtot)} J`,
+        `   ΔEp      = −W_g = ${fmt(phys.dEp)} J`,
+        `   ΔEk      = W_total = ${fmt(phys.dEk)} J`,
+        `   ΔEm      = ΔEk + ΔEp = ${fmt(phys.dEm)} J`,
+        ``,
+        `3. Hukum II Newton & Kinematika GLBB:`,
+        `   F_net = ${fmt(phys.Fnet)} N  ${phys.moving ? '(Bergerak)' : `(TIDAK BERGERAK, butuh F_min > ${fmt(phys.Fmin)} N)`}`,
+        `   a     = F_net / m = ${fmt(phys.a, 4)} m/s²`,
+        `   v_f   = √(2·a·s) = ${fmt(phys.vf, 4)} m/s`,
+        `   t     = v_f / a = ${fmt(phys.t, 3)} s`,
+        `   ½mv_f² = ${fmt(phys.dEkKin)} J`,
+      ].join('\n');
+    }
+
+    // =========================================================================
+    // ANIMASI LOOP
+    // =========================================================================
+    function tick(ts) {
+      state.cloudOffset += 0.15;
+      if (state.stallShake > 0) {
+        state.stallShake = Math.max(0, state.stallShake - 0.04);
+      }
+
+      if (state.playing) {
+        if (state.lastTs === null) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000) * state.speed;
+        state.lastTs = ts;
+
+        const phys = computePhysics();
+        if (!phys.moving && state.u >= state.uStart - 0.01) {
+          state.playing = false;
+          state.stallShake = 1;
+          syncPlayBtn();
+        } else {
+          const du = dt * 0.18; // durasi visual nyaman ~5 detik pada 1x
+          state.u += du;
+          state.wheelAngle += du * 32;
+          const endU = state.includeFlat ? 0.96 : state.uFinish;
+          if (state.u >= endU) {
+            state.u = endU;
+            state.playing = false;
+            syncPlayBtn();
+          }
+        }
+        updateAll();
+      } else if (state.stallShake > 0) {
+        updateAll();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function syncPlayBtn() {
+      document.getElementById('btnPlay').style.display = state.playing ? 'none' : 'inline-flex';
+      document.getElementById('btnPause').style.display = state.playing ? 'inline-flex' : 'none';
+    }
+
+    // =========================================================================
+    // REKAM TABEL & EKSPOR CSV
+    // =========================================================================
+    function renderRecords() {
+      document.getElementById('recCount').textContent = state.records.length;
+      const tb = document.getElementById('recBody');
+      if (state.records.length === 0) {
+        tb.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:20px;">Belum ada data tersimpan. Klik <b>+ Catat Hasil</b>.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.records.map((r, i) => `
+        <tr>
+          <td><b>${r.label}</b></td>
+          <td>${r.mode}</td>
+          <td>${fmt(r.theta, 1)}</td>
+          <td>${fmt(r.m, 0)}</td>
+          <td>${fmt(r.F, 0)}</td>
+          <td>${fmt(r.s, 1)}</td>
+          <td>${fmt(r.mu, 2)}</td>
+          <td>${fmt(r.Wg)}</td>
+          <td>${fmt(r.Wf)}</td>
+          <td style="color:var(--emerald);font-weight:700;">${fmt(r.dEk)}</td>
+          <td style="color:var(--indigo);font-weight:700;">${fmt(r.dEm)}</td>
+          <td>${fmt(r.vf, 2)}</td>
+          <td><button class="btn btn-danger btn-sm" data-del="${i}">Hapus</button></td>
+        </tr>
+      `).join('');
+      tb.querySelectorAll('[data-del]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.records.splice(Number(b.dataset.del), 1);
+          renderRecords();
+        });
+      });
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    function syncInputs() {
+      document.getElementById('numMass').value = state.m;
+      document.getElementById('rngMass').value = state.m;
+      document.getElementById('numForce').value = state.F;
+      document.getElementById('rngForce').value = state.F;
+      document.getElementById('numTheta').value = state.theta;
+      document.getElementById('rngTheta').value = state.theta;
+      document.getElementById('numDist').value = state.s;
+      document.getElementById('rngDist').value = state.s;
+      document.getElementById('numMu').value = state.mu;
+      document.getElementById('rngMu').value = state.mu;
+      document.getElementById('numG').value = state.g;
+      document.getElementById('numPushers').value = state.pushers;
+
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === state.activePreset));
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.activePreset = key;
+      state.mode = p.mode;
+      state.m = p.m;
+      state.F = p.F;
+      state.s = p.s;
+      state.theta = p.theta;
+      state.mu = p.mu;
+      state.g = p.g;
+      state.carColor = p.carColor;
+      state.playing = false;
+      state.u = state.includeFlat ? Math.max(0.05, state.uStart - 0.04) : state.uStart;
+      syncPlayBtn();
+      syncInputs();
+      updateAll();
+      // Geser tepat di belakang garis START setelah uStart dihitung ulang
+      state.u = state.includeFlat ? Math.max(0.04, state.uStart - 0.05) : state.uStart;
+      updateAll();
+    }
+
+    function bindPair(rngId, numId, prop) {
+      const r = document.getElementById(rngId);
+      const n = document.getElementById(numId);
+      r.addEventListener('input', () => {
+        state[prop] = Number(r.value);
+        n.value = r.value;
+        state.activePreset = null;
+        if (prop === 'theta' && state[prop] > 0 && state.mode === 'flat') state.mode = 'down';
+        syncInputs();
+        updateAll();
+      });
+      n.addEventListener('input', () => {
+        const v = Number(n.value);
+        if (!Number.isFinite(v)) return;
+        state[prop] = v;
+        r.value = Math.max(Number(r.min), Math.min(Number(r.max), v));
+        state.activePreset = null;
+        updateAll();
+      });
+    }
+
+    bindPair('rngMass', 'numMass', 'm');
+    bindPair('rngForce', 'numForce', 'F');
+    bindPair('rngTheta', 'numTheta', 'theta');
+    bindPair('rngDist', 'numDist', 's');
+    bindPair('rngMu', 'numMu', 'mu');
+
+    document.getElementById('numG').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      if (v > 0) { state.g = v; state.activePreset = null; updateAll(); }
+    });
+    document.getElementById('numPushers').addEventListener('input', e => {
+      const v = Math.max(1, Math.min(5, Math.round(Number(e.target.value) || 3)));
+      state.pushers = v;
+      updateAll();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+    document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+      state.mode = b.dataset.mode;
+      if (state.mode === 'flat') state.theta = 0;
+      else if (state.theta === 0) state.theta = 15;
+      state.activePreset = null;
+      state.playing = false;
+      syncPlayBtn();
+      syncInputs();
+      updateAll();
+      state.u = state.includeFlat ? Math.max(0.04, state.uStart - 0.05) : state.uStart;
+      updateAll();
+    }));
+
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      const phys = computePhysics();
+      if (!phys.moving) {
+        state.stallShake = 1;
+        showToast('Mobil tidak bergerak (F_net ≤ 0)!');
+        return;
+      }
+      const endU = state.includeFlat ? 0.96 : state.uFinish;
+      if (state.u >= endU - 0.005) {
+        state.u = state.includeFlat ? Math.max(0.04, state.uStart - 0.05) : state.uStart;
+      }
+      state.playing = true;
+      state.lastTs = null;
+      syncPlayBtn();
+    });
+    document.getElementById('btnPause').addEventListener('click', () => {
+      state.playing = false;
+      syncPlayBtn();
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.playing = false;
+      state.u = state.includeFlat ? Math.max(0.04, state.uStart - 0.05) : state.uStart;
+      state.wheelAngle = 0;
+      syncPlayBtn();
+      updateAll();
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(b => b.addEventListener('click', () => {
+      state.speed = Number(b.dataset.speed);
+      document.querySelectorAll('.speed-btn').forEach(x => x.classList.toggle('active', x === b));
+    }));
+
+    document.getElementById('scrubber').addEventListener('input', e => {
+      state.playing = false;
+      syncPlayBtn();
+      state.u = Number(e.target.value) / 1000;
+      updateAll();
+    });
+
+    document.getElementById('tglVectors').addEventListener('change', e => { state.showVectors = e.target.checked; updateAll(); });
+    document.getElementById('tglDims').addEventListener('change', e => { state.showDims = e.target.checked; updateAll(); });
+    document.getElementById('tglFbd').addEventListener('change', e => { state.showFbd = e.target.checked; updateAll(); });
+    document.getElementById('tglZones').addEventListener('change', e => { state.showZones = e.target.checked; updateAll(); });
+    document.getElementById('tglFlatPhases').addEventListener('change', e => { state.includeFlat = e.target.checked; updateAll(); });
+
+    document.getElementById('btnCopySteps').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('stepsPre').textContent;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Langkah perhitungan disalin!');
+    });
+
+    document.getElementById('btnAddRec').addEventListener('click', () => {
+      const phys = computePhysics();
+      const label = state.activePreset ? PRESETS[state.activePreset].label : `Uji Kustom #${state.records.length + 1}`;
+      state.records.push({
+        label,
+        mode: phys.mode === 'flat' ? 'Datar' : phys.mode === 'down' ? 'Turun' : 'Naik',
+        theta: phys.thetaDeg, m: phys.m, F: phys.F, s: phys.s, mu: phys.mu,
+        Wg: phys.Wg, Wf: phys.Wf, dEk: phys.dEk, dEm: phys.dEm, vf: phys.vf,
+      });
+      renderRecords();
+      showToast('Hasil tercatat di tabel!');
+    });
+
+    document.getElementById('btnClearRec').addEventListener('click', () => {
+      state.records = [];
+      renderRecords();
+      showToast('Tabel dikosongkan.');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (state.records.length === 0) return showToast('Tabel masih kosong!');
+      const head = ['Label', 'Mode', 'Theta_deg', 'Massa_kg', 'F_N', 's_m', 'mu_k', 'W_g_J', 'W_f_J', 'dEk_J', 'dEm_J', 'v_f_m_s'];
+      const rows = state.records.map(r => [
+        `"${r.label}"`, r.mode, r.theta, r.m, r.F, r.s, r.mu,
+        r.Wg.toFixed(2), r.Wf.toFixed(2), r.dEk.toFixed(2), r.dEm.toFixed(2), r.vf.toFixed(4),
+      ].join(','));
+      const csv = '\uFEFF' + [head.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'simlab_usaha_energi.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV berhasil diunduh!');
+    });
+
+    window.addEventListener('resize', () => updateAll());
+
+    window.onload = () => {
+      applyPreset('s2');
+      requestAnimationFrame(tick);
+    };
+  </script>
+</body>
+</html>
